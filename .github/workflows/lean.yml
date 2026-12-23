@@ -27,7 +27,10 @@ jobs:
           lake-package-directory: lean
           use-github-cache: false
       - name: Sources, open lemmas and axioms
-        run: SKIP_CACHE=1 lean/scripts/verify.sh | tee /tmp/verify.txt && tail -1 /tmp/verify.txt >> "$GITHUB_STEP_SUMMARY"
+        shell: bash # with pipefail, so that a failure of the script is not hidden by tee
+        run: |
+          SKIP_CACHE=1 lean/scripts/verify.sh | tee /tmp/verify.txt
+          tail -1 /tmp/verify.txt >> "$GITHUB_STEP_SUMMARY"
 
   kernels:
     # Replays the finished proofs through independent implementations of the Lean kernel. This check
