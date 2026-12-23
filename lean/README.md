@@ -22,8 +22,11 @@ lean/scripts/verify.sh
 It downloads prebuilt Mathlib files, builds the project, and checks that every module is part of the build
 and that the sources contain no `sorry` and no other shortcut. It prints the axioms of each main theorem,
 and its last line says `COMPLETE`. [`OPEN.txt`](OPEN.txt) lists lemmas that are still open; it is empty.
-The proofs have not yet been replayed through an independent implementation of the Lean kernel
-(`lake check --paranoid`, Linux only).
+
+CI does the same on a clean machine and also runs `lake check --paranoid`, which replays the proofs and the
+parts of Mathlib they use (423,081 declarations) through Lean's own kernel and the checkers bundled with
+Lean: `leanchecker-paranoid`, `lean4lean`, `nanoda`, `con-leche` and `con-ron`. All of them accepted the project in
+[this run](https://github.com/vkascheev/clique-exceptions/actions/runs/51218654619) (commit `3d95c30`).
 
 All definitions and main statements are in [`Statement.lean`](CliqueExceptions/Statement.lean), and
 [`Audit.lean`](Audit.lean) confirms that the theorems have exactly those types.
