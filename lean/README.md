@@ -2,29 +2,14 @@
 
 Lean `v4.37.1`, Mathlib `v4.37.1`; exact revisions are in `lean-toolchain` and `lake-manifest.json`.
 
-## Status: partial
+## Status: complete
 
-Four lemmas are stated in Lean but not proved there (`sorry`). Their proofs are in the paper.
+All statements in the table below are proved in Lean without `sorry`. The main theorems use only the
+standard axioms `propext`, `Classical.choice` and `Quot.sound`. All statements were compared with the paper
+by two different models (Claude Opus 5.6 and OpenAI Codex); no discrepancy was found.
 
-| Open lemma | Module | Content | Paper |
-|---|---|---|---|
-| `chain_bound` | `Upper/Chain.lean` | estimate (3), the chain of outside sets | §2 |
-| `gadget` | `Lower/Gadget.lean` | the auxiliary multiset on x labels | §3, Parameters |
-| `upper_choice` | `Asymptotic/UpperChoice.lean` | the largest admissible t for large m | §2, last part |
-| `lower_choice` | `Asymptotic/LowerChoice.lean` | the least admissible x for large m | §3, last part |
-
-What follows from them, checked by Lean:
-
-| Theorem | Open lemmas it still uses |
-|---|---|
-| `twoValues` | `chain_bound`, `gadget` |
-| `exceptionalOffsetsConstants`, `exceptionalOffsetsOrder`, `exceptionCountOrder`, `densityOne` | all four |
-
-Everything else is proved without `sorry`, including the factor 1/3 (`fraction_bound`), the reduction to
-the chain, the graph with its five families of cliques, the finite choice of parameters, and the passage
-from blocks to the number of exceptions and to density one. All statements were compared with the paper by
-two different models (Claude Opus 5.6 and OpenAI Codex); no discrepancy and no false lemma was found. That
-comparison is not a proof of the open lemmas.
+What Lean cannot check is whether the statements say what the paper means. They are short: please read
+[`Statement.lean`](CliqueExceptions/Statement.lean).
 
 ## Check it yourself
 
@@ -34,12 +19,11 @@ Install [elan](https://github.com/leanprover/elan), then run from the root of th
 lean/scripts/verify.sh
 ```
 
-It downloads prebuilt Mathlib files, builds the project, and checks that every module is part of the build,
-that `sorry` occurs only in the lemmas listed in [`OPEN.txt`](OPEN.txt), and that the sources use no other
-shortcut. For each main theorem it prints the open lemmas and the axioms it uses. The last line says
-`COMPLETE` or `INCOMPLETE`. If the script succeeds, this report is accurate; it does not mean that the
-theorem is fully formalized. The proofs have not been replayed through an independent implementation of
-the Lean kernel: `lake check --paranoid` rejects `sorry`, so it has to wait until no lemma is open.
+It downloads prebuilt Mathlib files, builds the project, and checks that every module is part of the build
+and that the sources contain no `sorry` and no other shortcut. It prints the axioms of each main theorem,
+and its last line says `COMPLETE`. [`OPEN.txt`](OPEN.txt) lists lemmas that are still open; it is empty.
+The proofs have not yet been replayed through an independent implementation of the Lean kernel
+(`lake check --paranoid`, Linux only).
 
 All definitions and main statements are in [`Statement.lean`](CliqueExceptions/Statement.lean), and
 [`Audit.lean`](Audit.lean) confirms that the theorems have exactly those types.
@@ -48,7 +32,7 @@ All definitions and main statements are in [`Statement.lean`](CliqueExceptions/S
 
 The section numbers refer to `Clique_exceptions.md`, Git blob `41f50c36239ad067e82d653052a50cf28cfc9205`.
 
-| Result | Lean statement | Theorem (partial, see above) | Paper |
+| Result | Lean statement | Theorem | Paper |
 |---|---|---|---|
 | Two values for ⌊log₂ n⌋ ≥ 128 | `TwoValues` | `twoValues` | §1, §4 |
 | E_m has order L_m, absolute constants | `ExceptionalOffsetsOrder` | `exceptionalOffsetsOrder` | §1 |

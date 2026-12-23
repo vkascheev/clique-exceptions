@@ -3,8 +3,8 @@
 For a finite simple graph, count each cardinality of an inclusion-maximal clique once. Let g(n) be the
 largest possible count on n vertices, and let m = ⌊log₂ n⌋. This repository contains
 
-- [`lean/`](lean/) — a partial Lean 4 formalization of the theorem below, built on Mathlib. Four lemmas
-  are still open, so the main theorems are **not yet formally proved**;
+- [`lean/`](lean/) — a Lean 4 formalization of the theorem below, built on Mathlib. All four items are proved,
+  with the standard axioms only;
 - [`paper/`](paper/) — the text of the proof.
 
 ## The theorem
@@ -21,13 +21,13 @@ largest possible count on n vertices, and let m = ⌊log₂ n⌋. This repositor
 Not claimed: that these constants are optimal, that E_m is an interval, or how large "sufficiently
 large" is in items 2–4.
 
-See [`lean/README.md`](lean/README.md) for the formal statements, what is proved, what is open, and how
-to check it.
+See [`lean/README.md`](lean/README.md) for the formal statements and how to check them.
 
 ## Who did this
 
 The theorem and its proof were developed by OpenAI Codex agents (GPT-6.3 Astra) and first published as a
 [research note](https://gist.github.com/vkascheev/0b77349471ffbfc9ba4af669a9942af5) on 22 December 2026.
-The Lean formalization was written by Claude (Opus 5.6, Anthropic). Both worked on the instruction of
-the account owner, Vladislav Kashcheev. There has been no academic peer review, and no claim of
-historical priority is made.
+The Lean formalization was written by Claude (Opus 5.6, Anthropic), except for four lemmas proved by OpenAI
+Codex: `chain_bound` and `gadget` (GPT-6.3 Astra), `upper_choice` and `lower_choice` (GPT-6.2 Sol). All
+worked on the instruction of the account owner, Vladislav Kashcheev. There has been no academic peer
+review, and no claim of historical priority is made.
