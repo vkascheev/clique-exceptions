@@ -1,0 +1,52 @@
+name: Lean
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lean-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # Passing means: the sources build, "sorry" occurs only in the lemmas listed in lean/OPEN.txt,
+    # and no main theorem uses an axiom or an open lemma that is not listed.
+    name: build and audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1.8.0
+        with:
+          lake-package-directory: lean
+          use-github-cache: false
+      - name: Sources, open lemmas and axioms
+        run: SKIP_CACHE=1 lean/scripts/verify.sh | tee /tmp/verify.txt && tail -1 /tmp/verify.txt >> "$GITHUB_STEP_SUMMARY"
+
+  kernels:
+    # Replays the finished proofs through independent implementations of the Lean kernel. This check
+    # rejects "sorry", so it starts once lean/OPEN.txt is empty.
+    name: independent kernels
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      LEAN_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: open
+        run: |
+          n=$(grep -c . lean/OPEN.txt || true)
+          echo "count=$n" >> "$GITHUB_OUTPUT"
+          [ "$n" = 0 ] || echo "Not run: $n lemmas are still open." >> "$GITHUB_STEP_SUMMARY"
+      - if: steps.open.outputs.count == '0'
+        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1.8.0
+        with:
+          lake-package-directory: lean
+          use-github-cache: false
+          lake-check: paranoid
